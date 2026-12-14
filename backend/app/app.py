@@ -26,6 +26,7 @@ async def add_coop_header(request: Request, call_next):
     return response
 
 _default_origins = [
+    "https://ulacit-buses.amplify.app",
     "https://d1ybo6ldrc0wgn.cloudfront.net",
     "http://localhost:5173",
 ]

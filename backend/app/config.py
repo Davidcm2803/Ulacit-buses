@@ -14,7 +14,7 @@ class Settings(BaseSettings):
 
     # CORS adicional (separado por comas) y regex para dominios de AWS Amplify Hosting
     CORS_ORIGINS: str = ""
-    CORS_ORIGIN_REGEX: str = r"^https://[a-zA-Z0-9.-]+\.amplifyapp\.com$"
+    CORS_ORIGIN_REGEX: str = r"^https://[a-zA-Z0-9.-]+\.(amplify\.app|amplifyapp\.com)$"
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

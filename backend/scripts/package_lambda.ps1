@@ -42,12 +42,10 @@ Get-ChildItem -Path $BuildDir -Recurse -Directory -Include "__pycache__", "test"
     Where-Object { $_.FullName -like "*\app\*" -or $_.Name -eq "__pycache__" } |
     Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
 
-Write-Host "==> Creando $ZipPath..."
-Push-Location $BuildDir
-try {
-    Compress-Archive -Path * -DestinationPath $ZipPath -CompressionLevel Optimal
-} finally {
-    Pop-Location
+Write-Host "==> Creando $ZipPath (con Python zipfile, rutas POSIX)..."
+python -c "import os, zipfile; bd=r'$BuildDir'; zp=r'$ZipPath'; zf=zipfile.ZipFile(zp,'w',zipfile.ZIP_DEFLATED); [zf.write(os.path.join(r,f), os.path.relpath(os.path.join(r,f), bd).replace('\\\\','/')) for r,_,fs in os.walk(bd) for f in fs]; zf.close()"
+if ($LASTEXITCODE -ne 0) {
+    throw "Error creando $ZipPath"
 }
 
 $SizeMB = [math]::Round((Get-Item $ZipPath).Length / 1MB, 2)
