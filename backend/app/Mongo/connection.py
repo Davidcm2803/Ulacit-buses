@@ -20,6 +20,11 @@ DB_NAME = os.getenv(
 client = MongoClient(
     MONGO_URI,
     serverSelectionTimeoutMS=5000,
+    connectTimeoutMS=5000,
+    socketTimeoutMS=20000,
+    maxPoolSize=10,
+    minPoolSize=0,
+    maxIdleTimeMS=45000,
 )
 
 db = client[DB_NAME]

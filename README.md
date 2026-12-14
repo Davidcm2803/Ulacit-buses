@@ -1,134 +1,81 @@
 # 506Tracker
 
-Plataforma web de consulta de rutas de transporte publico para Costa Rica. Permite visualizar recorridos de buses en un mapa interactivo con coordenadas hardcodeadas, buscar rutas por origen y destino, y revisar historial de consultas por usuario. Construida sobre arquitectura serverless en AWS con frontend en React y backend en Python con FastAPI.
+Plataforma web de consulta de rutas de transporte público y compra de tiquetes para Costa Rica. Construida con **React + Vite** en el frontend, **Python + FastAPI + Mangum** en el backend sobre **AWS Lambda + API Gateway**, **MongoDB Atlas** como base de datos, **Firebase Auth** para autenticación y **Stripe** para pagos.
 
 ---
 
-## Servicios Cloud (AWS)
+## Arquitectura en AWS
 
-| Servicio      | Uso                                          |
-|---------------|----------------------------------------------|
-| Lambda        | Ejecucion de microservicios serverless       |
-| API Gateway   | Gestion y exposicion de endpoints REST       |
-| S3            | Hosting del frontend y almacenamiento de assets |
-| CloudFront    | CDN para distribucion del frontend           |
-| CloudWatch    | Logs, metricas y alertas                     |
-| MongoDB Atlas | Base de datos NoSQL (fuera de AWS)           |
+| Capa | Servicio / Tecnología | Detalle |
+| --- | --- | --- |
+| **Frontend** | **AWS Amplify Hosting** (React 19 + Vite) | Despliegue desde Git mediante [`amplify.yml`](amplify.yml) |
+| **API HTTP** | **AWS API Gateway (HTTP API v2)** | `506tracker-dev-api` (`ANY /api`, `ANY /api/{proxy+}`) |
+| **Backend** | **AWS Lambda** (Python 3.11 + FastAPI + Mangum) | `506tracker-dev-backend`, handler `app.aws.lambda_handler.handler` |
+| **Base de Datos** | **MongoDB Atlas** | Clúster existente (`506trackerdb`), colecciones `rutas`, `paradas`, `usuarios`, `tickets`, `historial` |
+| **Autenticación** | **Firebase Auth + Firebase Admin SDK** | Login por correo y Google + verificación de JWT en FastAPI |
+| **Pagos** | **Stripe** | PaymentIntents en modo prueba (`crc`) |
+| **Logs** | **Amazon CloudWatch Logs** | Retención de 30 días |
 
 ---
 
-## Estructura del Proyecto
+## Desarrollo Local
 
-```
-506Tracker/
-|
-|-- backend/
-|   |-- aws/
-|   |   |-- __init__.py
-|   |   |-- cloudwatch_logger.py       # Logger centralizado hacia CloudWatch
-|   |   |-- lambda_handler.py          # Entry point para AWS Lambda via Mangum
-|   |   |-- s3_client.py               # Cliente S3 para assets y logs
-|   |   +-- secrets.py                 # Gestion de AWS Secrets Manager
-|   |
-|   |-- DB/
-|   |   |-- __init__.py
-|   |   |-- connection.py              # Conexion a MongoDB Atlas
-|   |   |-- indexes.py                 # Definicion de indices en colecciones
-|   |   +-- seed.py                    # Datos iniciales (rutas hardcodeadas CR)
-|   |
-|   |-- docker/
-|   |   |-- docker-compose.yml         # Orquestacion para desarrollo local
-|   |   |-- Dockerfile                 # Imagen del backend
-|   |   +-- mongo-init.js              # Script de inicializacion de MongoDB local
-|   |
-|   |-- middlewares/
-|   |   |-- auth_middleware.py         # Validacion de tokens JWT
-|   |   |-- cors_middleware.py         # Configuracion CORS
-|   |   +-- logging_middleware.py      # Log de requests y responses
-|   |
-|   |-- models/
-|   |   |-- ruta.py                    # Modelo Pydantic de Ruta
-|   |   |-- parada.py                  # Modelo Pydantic de Parada
-|   |   |-- usuario.py                 # Modelo Pydantic de Usuario
-|   |   +-- historial.py               # Modelo Pydantic de Historial
-|   |
-|   |-- routes/
-|   |   |-- rutas_router.py            # Endpoints de rutas de bus
-|   |   |-- paradas_router.py          # Endpoints de paradas
-|   |   |-- usuarios_router.py         # Endpoints de autenticacion
-|   |   +-- historial_router.py        # Endpoints de historial
-|   |
-|   |-- services/
-|   |   |-- ruta_service.py            # Logica de rutas y coordenadas
-|   |   |-- mapa_service.py            # Procesamiento de coordenadas para mapa
-|   |   |-- usuario_service.py         # Gestion de usuarios
-|   |   +-- historial_service.py       # Registro y consulta de historial
-|   |
-|   |-- test/
-|   |   |-- test_rutas.py
-|   |   |-- test_usuarios.py
-|   |   +-- test_historial.py
-|   |
-|   |-- utils/
-|   |   |-- jwt_utils.py               # Generacion y validacion JWT
-|   |   |-- response_utils.py          # Formato estandar de respuestas
-|   |   +-- validators.py              # Validaciones comunes
-|   |
-|   |-- .env
-|   |-- .gitignore
-|   |-- app.py                         # Instancia FastAPI principal
-|   |-- config.py                      # Configuracion centralizada
-|   +-- requirements.txt
-|
-|-- frontend/
-|   |-- public/
-|   |
-|   +-- src/
-|       |-- assets/
-|       |   |-- hero.png
-|       |   |-- react.svg
-|       |   +-- vite.svg
-|       |
-|       |-- components/
-|       |   |-- MapaRutas/
-|       |   |   |-- MapaRutas.jsx      # Mapa Leaflet con polylines de rutas CR
-|       |   |   +-- MapaRutas.css
-|       |   |-- BuscadorRutas/         # Busqueda por origen y destino
-|       |   |-- TarjetaRuta/           # Card de informacion de ruta
-|       |   |-- ListaParadas/          # Lista de paradas de una ruta
-|       |   +-- Navbar/
-|       |
-|       |-- hooks/
-|       |   |-- useRutas.js            # Hook para fetch de rutas
-|       |   +-- useHistorial.js        # Hook para historial de usuario
-|       |
-|       |-- lib/
-|       |   |-- api.js                 # Cliente Axios configurado
-|       |   +-- rutasData.js           # Coordenadas hardcodeadas de rutas CR
-|       |
-|       |-- pages/
-|       |   |-- Home/                  # Pagina principal con mapa
-|       |   |-- Rutas/                 # Listado de todas las rutas
-|       |   |-- DetalleRuta/           # Detalle y mapa de una ruta especifica
-|       |   |-- Historial/             # Historial de recorridos del usuario
-|       |   +-- Login/
-|       |
-|       |-- App.css
-|       |-- App.jsx
-|       |-- index.css
-|       +-- main.jsx
-|
-|   |-- .env
-|   |-- .gitignore
-|   |-- eslint.config.js
-|   |-- index.html
-|   |-- package.json
-|   |-- package-lock.json
-|   +-- vite.config.js
-|
-|-- .gitignore
-+-- README.md
-```
+### Backend (Python + FastAPI)
+1. Crea `backend/.env` tomando como guía [`backend/.env.example`](backend/.env.example).
+2. Instala dependencias y levanta el servidor local:
+   ```bash
+   cd backend
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   pip install -r requirements.txt
+   uvicorn app.app:app --reload --port 8000
+   ```
+3. Verifica `http://127.0.0.1:8000/api/health`.
+
+### Frontend (React + Vite)
+1. Crea `frontend/.env` tomando como guía [`frontend/.env.example`](frontend/.env.example).
+2. Instala dependencias y ejecuta Vite:
+   ```bash
+   cd frontend
+   npm ci
+   npm run dev
+   ```
+
+---
+
+## Despliegue en AWS Amplify Hosting + AWS Lambda
+
+### 1. Frontend en AWS Amplify Hosting
+1. Conecta este repositorio en **AWS Amplify Console** -> **Create new app** y selecciona la rama (`Test` o `main`).
+2. Amplify usará automáticamente [`amplify.yml`](amplify.yml) (`cd frontend && npm ci && npm run build`, artifact `frontend/dist`).
+3. Configura en **Environment variables** de Amplify:
+   - `VITE_API_URL` (ejemplo: `https://hpb7hnjn25.execute-api.us-east-1.amazonaws.com/api`)
+   - `VITE_ORS_API_KEY`
+   - `VITE_STRIPE_PUBLISHABLE_KEY`
+   - `VITE_FIREBASE_API_KEY`
+   - `VITE_FIREBASE_AUTH_DOMAIN`
+   - `VITE_FIREBASE_PROJECT_ID`
+   - `VITE_FIREBASE_STORAGE_BUCKET`
+   - `VITE_FIREBASE_MESSAGING_SENDER_ID`
+   - `VITE_FIREBASE_APP_ID`
+4. En **Hosting -> Rewrites and redirects**, agrega la regla para SPA (React Router):
+   - **Source address**: `</^[^.]+$|\.(?!(css|gif|ico|jpg|jpeg|js|mjs|png|svg|txt|webp|woff|woff2|ttf|map|json)$)([^.]+$)/>`
+   - **Target address**: `/index.html`
+   - **Type**: `200 (Rewrite)`
+5. Agrega el dominio generado (`https://<branch>.<app-id>.amplifyapp.com`) en:
+   - **Firebase Console -> Authentication -> Settings -> Authorized domains** (para el login con Google).
+   - **API Gateway HTTP API (`hpb7hnjn25`) -> CORS -> `AllowOrigins`** (FastAPI ya acepta `*.amplifyapp.com` automáticamente vía `CORS_ORIGIN_REGEX`).
+
+### 2. Backend en AWS Lambda
+1. Empaqueta el backend para Linux `python3.11`:
+   ```powershell
+   .\backend\scripts\package_lambda.ps1
+   ```
+2. Sube el ZIP a la función existente `506tracker-dev-backend` (vía S3 bucket `506tracker-dev-lambda-deploys` si supera 50 MB):
+   ```powershell
+   aws s3 cp backend\lambda_package.zip s3://506tracker-dev-lambda-deploys/lambda_package.zip
+   aws lambda update-function-code --function-name 506tracker-dev-backend --s3-bucket 506tracker-dev-lambda-deploys --s3-key lambda_package.zip
+   ```
 
 ---
 

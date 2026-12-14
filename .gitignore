@@ -1,12 +1,24 @@
-
 # Frontend
 frontend/.env
 frontend/.env.local
+frontend/node_modules/
+frontend/dist/
+frontend/.npm/
 
 # Backend
 backend/.env
-backend/.env
+backend/.env.local
+backend/.venv/
+backend/venv/
+backend/.lambda_build/
+backend/lambda_package.zip
+backend/firebase-service-account.json
 
-
+# Python
 __pycache__/
 *.pyc
+.pytest_cache/
+
+# OS
+.DS_Store
+Thumbs.db
