@@ -59,7 +59,7 @@ export default function DetalleRuta() {
       .finally(() => setLoading(false));
   }, [id]);
 
-  const tieneTrazadoGuardado = (ruta?.trazado?.length ?? 0) > 1;
+  const tieneTrazadoGuardado = (ruta?.trazado?.length ?? 0) > 15;
   const { coordenadas } = useTrazadoRuta(tieneTrazadoGuardado ? null : paradas);
 
   const horarios = useMemo(

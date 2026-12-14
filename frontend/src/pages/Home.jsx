@@ -58,7 +58,7 @@ export default function Home() {
       .finally(() => setLoading(false));
   }, []);
 
-  const tieneTrazadoGuardado = (rutaDestacada?.trazado?.length ?? 0) > 1;
+  const tieneTrazadoGuardado = (rutaDestacada?.trazado?.length ?? 0) > 15;
   const { coordenadas } = useTrazadoRuta(
     tieneTrazadoGuardado ? null : rutaDestacada?.paradas,
   );

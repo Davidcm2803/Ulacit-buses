@@ -17,12 +17,13 @@ export default function useTrazadoRuta(paradas = []) {
 
     const lineaRecta = paradas.map((p) => ({ lat: p.lat, lng: p.lng }));
 
-    setCoordenadas(lineaRecta);
-
     if (!ORS_API_KEY) {
       setError("ORS_API_KEY no configurada");
+      setCoordenadas(lineaRecta);
       return;
     }
+
+    setCoordenadas([]);
 
     const controller = new AbortController();
     setLoading(true);
