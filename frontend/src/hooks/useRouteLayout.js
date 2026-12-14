@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 const ORS_API_KEY = import.meta.env.VITE_ORS_API_KEY;
 const ORS_DIRECTIONS_URL =
-  "https://api.openrouteservice.org/v2/directions/driving-car/geojson";
+  "https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson";
 
 export default function useTrazadoRuta(paradas = []) {
   const [coordenadas, setCoordenadas] = useState([]);

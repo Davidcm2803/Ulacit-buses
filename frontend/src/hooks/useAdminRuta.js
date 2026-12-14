@@ -6,7 +6,7 @@ const MAX_PARADAS = 10;
 const MIN_DISTANCIA = 100;
 const TARIFA_MINIMA = 100;
 const ORS_URL =
-  "https://api.openrouteservice.org/v2/directions/driving-car/geojson";
+  "https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson";
 const ORS_KEY = import.meta.env.VITE_ORS_API_KEY;
 
 const TIPO_LABEL = { origen: "Origen", parada: "Parada", destino: "Destino" };

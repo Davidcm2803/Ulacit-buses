@@ -1,4 +1,4 @@
-﻿import os
+import os
 import time
 import math
 import random
@@ -18,7 +18,7 @@ except ImportError:
 MONGO_URI = os.getenv("MONGO_URI", "mongodb://admin:admin1234@localhost:27018/?authSource=admin")
 DB_NAME = os.getenv("MONGO_DB_NAME", "506trackerdb")
 ORS_API_KEY = os.getenv("ORS_API_KEY") or os.getenv("VITE_ORS_API_KEY")
-ORS_URL = "https://api.openrouteservice.org/v2/directions/driving-car/geojson"
+ORS_URL = "https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson"
 
 client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=5000)
 db = client[DB_NAME]
