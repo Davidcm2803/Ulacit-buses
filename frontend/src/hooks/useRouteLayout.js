@@ -37,7 +37,10 @@ export default function useTrazadoRuta(paradas = []) {
         Authorization: ORS_API_KEY,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ coordinates }),
+      body: JSON.stringify({
+        coordinates,
+        radiuses: coordinates.map(() => -1),
+      }),
     })
       .then((res) => {
         if (!res.ok) throw new Error(`ORS respondio ${res.status}`);

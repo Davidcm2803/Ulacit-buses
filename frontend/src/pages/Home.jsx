@@ -58,7 +58,10 @@ export default function Home() {
       .finally(() => setLoading(false));
   }, []);
 
-  const { coordenadas } = useTrazadoRuta(rutaDestacada?.paradas);
+  const tieneTrazadoGuardado = (rutaDestacada?.trazado?.length ?? 0) > 1;
+  const { coordenadas } = useTrazadoRuta(
+    tieneTrazadoGuardado ? null : rutaDestacada?.paradas,
+  );
 
   return (
     <div className={darkMode ? "dark" : ""}>
@@ -150,7 +153,7 @@ export default function Home() {
                 <MapaRutas
                   key={rutaDestacada.id}
                   coordenadasRecorrido={
-                    coordenadas.length ? coordenadas : (rutaDestacada.trazado ?? [])
+                    tieneTrazadoGuardado ? rutaDestacada.trazado : coordenadas
                   }
                   paradas={rutaDestacada.paradas ?? []}
                   onSelectParada={setParadaSeleccionada}

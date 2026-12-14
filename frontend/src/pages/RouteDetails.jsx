@@ -59,7 +59,8 @@ export default function DetalleRuta() {
       .finally(() => setLoading(false));
   }, [id]);
 
-  const { coordenadas } = useTrazadoRuta(paradas);
+  const tieneTrazadoGuardado = (ruta?.trazado?.length ?? 0) > 1;
+  const { coordenadas } = useTrazadoRuta(tieneTrazadoGuardado ? null : paradas);
 
   const horarios = useMemo(
     () =>
@@ -156,7 +157,7 @@ export default function DetalleRuta() {
           <div className="mb-6">
             <MapaRutas
               coordenadasRecorrido={
-                coordenadas.length ? coordenadas : ruta.trazado
+                tieneTrazadoGuardado ? ruta.trazado : coordenadas
               }
               paradas={paradas}
               onSelectParada={(p) => p.tipo !== "destino" && setParadaId(p.id)}
